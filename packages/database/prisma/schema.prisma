@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  MAINTAINER
+  CONTRIBUTOR
+}
+
+enum IssueStatus {
+  OPEN
+  CLOSED
+}
+
+enum PullRequestStatus {
+  OPEN
+  CLOSED
+  MERGED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id                String   @id @default(cuid())
+  githubId          String   @unique
+  username          String
+  avatarUrl         String?
+  role              UserRole @default(MAINTAINER)
+  githubAccessToken String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  templates Template[]
+
+  @@map("users")
+}
+
+model Repository {
+  id             String   @id @default(cuid())
+  owner          String
+  name           String
+  githubRepoId   BigInt   @unique
+  installationId BigInt
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  issues        Issue[]
+  pullRequests  PullRequest[]
+  templates     Template[]
+  webhookEvents WebhookEvent[]
+  repoConfig    RepoConfig?
+
+  @@unique([owner, name])
+  @@map("repositories")
+}
+
+model Issue {
+  id                String      @id @default(cuid())
+  repoId            String
+  githubIssueNumber Int
+  title             String
+  body              String?
+  authorUsername    String?
+  authorAvatarUrl   String?
+  category          String
+  priority          String
+  status            IssueStatus @default(OPEN)
+  labels            String[]    @default([])
+  needsMoreInfo     Boolean     @default(false)
+  duplicateNumbers  Int[]       @default([])
+  githubUrl         String?
+  lastActivityAt    DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  repository Repository @relation(fields: [repoId], references: [id], onDelete: Cascade)
+
+  @@unique([repoId, githubIssueNumber])
+  @@map("issues")
+}
+
+model PullRequest {
+  id             String            @id @default(cuid())
+  repoId         String
+  githubPrNumber Int
+  title          String
+  body           String?
+  authorUsername String?
+  authorAvatarUrl String?
+  status         PullRequestStatus @default(OPEN)
+  riskLevel      RiskLevel         @default(LOW)
+  reviewSummary  String?
+  checkResults   Json?
+  githubUrl      String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  repository Repository @relation(fields: [repoId], references: [id], onDelete: Cascade)
+
+  @@unique([repoId, githubPrNumber])
+  @@map("pull_requests")
+}
+
+model Template {
+  id              String   @id @default(cuid())
+  repoId          String
+  createdByUserId String?
+  templateName    String
+  templateContent String
+  triggerType     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  repository Repository @relation(fields: [repoId], references: [id], onDelete: Cascade)
+  createdBy  User?      @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([repoId, templateName])
+  @@map("templates")
+}
+
+model RepoConfig {
+  id        String   @id @default(cuid())
+  repoId    String   @unique
+  source    String
+  content   String?
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  repository Repository @relation(fields: [repoId], references: [id], onDelete: Cascade)
+
+  @@map("repo_configs")
+}
+
+model WebhookEvent {
+  id           String   @id @default(cuid())
+  repoId       String?
+  deliveryId   String   @unique
+  eventName    String
+  action       String?
+  payload      Json
+  processedAt  DateTime?
+  error        String?
+  createdAt    DateTime @default(now())
+
+  repository Repository? @relation(fields: [repoId], references: [id], onDelete: SetNull)
+
+  @@map("webhook_events")
+}

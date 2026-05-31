@@ -1,0 +1,47 @@
+issuepilot:
+  auto_label: true
+  auto_reply: true
+  duplicate_detection: true
+
+labels:
+  bug:
+    keywords:
+      - crash
+      - error
+      - failed
+      - broken
+  feature:
+    keywords:
+      - feature
+      - request
+      - support
+      - add
+  documentation:
+    keywords:
+      - docs
+      - documentation
+      - readme
+      - guide
+
+priority:
+  critical:
+    keywords:
+      - security
+      - data loss
+      - login broken
+      - crash all users
+  high:
+    keywords:
+      - regression
+      - production
+      - blocked
+
+pr_checks:
+  require_linked_issue: true
+  require_tests: true
+  require_docs_for_api_change: true
+
+templates:
+  missing_bug_info: |
+    Thanks for reporting this issue.
+    Please provide reproduction steps, expected behavior, actual behavior, and environment details.

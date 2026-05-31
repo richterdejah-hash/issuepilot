@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../..",
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": {
+      "@issuepilot/config": ["packages/config/dist/index.d.ts"],
+      "@issuepilot/core": ["packages/core/dist/index.d.ts"],
+      "@issuepilot/database": ["packages/database/dist/index.d.ts"],
+      "@issuepilot/github": ["packages/github/dist/index.d.ts"]
+    }
+  },
+  "exclude": ["src/**/*.test.ts"]
+}

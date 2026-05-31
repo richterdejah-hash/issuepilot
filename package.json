@@ -1,0 +1,24 @@
+{
+  "name": "issuepilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IssuePilot is an open-source GitHub maintainer assistant for Issue and PR workflows.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.7.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "verify": "pnpm typecheck && pnpm test && pnpm build",
+    "verify:runtime": "node scripts/verify-runtime.mjs",
+    "db:generate": "pnpm --filter @issuepilot/database db:generate",
+    "db:migrate": "pnpm --filter @issuepilot/database db:migrate",
+    "db:studio": "pnpm --filter @issuepilot/database db:studio"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}

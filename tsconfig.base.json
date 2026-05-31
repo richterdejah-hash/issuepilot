@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@issuepilot/config": ["packages/config/src/index.ts"],
+      "@issuepilot/core": ["packages/core/src/index.ts"],
+      "@issuepilot/github": ["packages/github/src/index.ts"],
+      "@issuepilot/database": ["packages/database/src/index.ts"]
+    }
+  }
+}
